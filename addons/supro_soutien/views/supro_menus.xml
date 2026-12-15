@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_supro_root" name="Soutien scolaire"
+              web_icon="supro_soutien,static/description/icon.png" sequence="6"
+              groups="supro_soutien.group_supro_professeur,supro_soutien.group_supro_secretariat"/>
+
+    <menuitem id="menu_supro_inscription" name="Inscriptions" parent="menu_supro_root"
+              action="action_supro_inscription" sequence="10"/>
+
+    <menuitem id="menu_supro_paiements" name="Paiements" parent="menu_supro_root" sequence="20"
+              groups="supro_soutien.group_supro_secretariat"/>
+    <menuitem id="menu_supro_echeance" name="Échéances à payer" parent="menu_supro_paiements"
+              action="action_supro_echeance" sequence="10"/>
+    <menuitem id="menu_supro_echeance_retard" name="Paiements en retard" parent="menu_supro_paiements"
+              action="action_supro_echeance_retard" sequence="20"/>
+
+    <menuitem id="menu_supro_creneau" name="Créneaux" parent="menu_supro_root"
+              action="action_supro_creneau" sequence="30"/>
+
+    <menuitem id="menu_supro_config" name="Configuration" parent="menu_supro_root" sequence="90"
+              groups="supro_soutien.group_supro_responsable"/>
+    <menuitem id="menu_supro_config_eleves" name="Élèves" parent="menu_supro_config"
+              action="supro_contacts.action_supro_eleves" sequence="10"/>
+
+</odoo>

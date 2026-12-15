@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Bouton "Inscriptions" dans la fiche d'un eleve -->
+    <record id="view_partner_form_supro_soutien" model="ir.ui.view">
+        <field name="name">res.partner.form.supro.soutien</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_voir_supro_inscriptions" type="object" class="oe_stat_button"
+                        icon="fa-graduation-cap" invisible="not est_eleve"
+                        groups="supro_soutien.group_supro_secretariat,supro_soutien.group_supro_professeur">
+                    <field name="supro_inscription_count" widget="statinfo" string="Inscriptions"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='telephone_parent']" position="after">
+                <field name="supro_montant_restant" string="Reste à payer (DH)"
+                       groups="supro_soutien.group_supro_secretariat"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

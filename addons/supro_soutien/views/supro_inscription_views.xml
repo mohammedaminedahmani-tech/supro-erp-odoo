@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_supro_inscription_list" model="ir.ui.view">
+        <field name="name">supro.inscription.list</field>
+        <field name="model">supro.inscription</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="en_retard" decoration-muted="state in ('terminee', 'annulee')">
+                <field name="name"/>
+                <field name="eleve_id"/>
+                <field name="matiere_cours"/>
+                <field name="niveau"/>
+                <field name="professeur_id" optional="show"/>
+                <field name="creneau_id" optional="hide"/>
+                <field name="date_debut"/>
+                <field name="date_fin" optional="hide"/>
+                <field name="tarif_mensuel" sum="Total mensuel"/>
+                <field name="montant_paye" sum="Total payé" optional="show"/>
+                <field name="montant_restant" sum="Total restant"/>
+                <field name="nb_echeances_retard" optional="show"/>
+                <field name="en_retard" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"
+                       decoration-warning="state == 'suspendue'" decoration-info="state == 'brouillon'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_supro_inscription_form" model="ir.ui.view">
+        <field name="name">supro.inscription.form</field>
+        <field name="model">supro.inscription</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirmer" type="object" string="Confirmer l'inscription" class="btn-primary"
+                            invisible="state != 'brouillon'" groups="supro_soutien.group_supro_secretariat"/>
+                    <button name="action_suspendre" type="object" string="Suspendre" invisible="state != 'active'"
+                            groups="supro_soutien.group_supro_secretariat"/>
+                    <button name="action_reactiver" type="object" string="Réactiver" class="btn-primary"
+                            invisible="state != 'suspendue'" groups="supro_soutien.group_supro_secretariat"/>
+                    <button name="action_terminer" type="object" string="Terminer"
+                            invisible="state not in ('active', 'suspendue')" groups="supro_soutien.group_supro_secretariat"
+                            confirm="Terminer cette inscription ? Les échéances futures non payées seront annulées."/>
+                    <button name="action_annuler" type="object" string="Annuler"
+                            invisible="state not in ('brouillon', 'active', 'suspendue')" groups="supro_soutien.group_supro_secretariat"/>
+                    <button name="action_brouillon" type="object" string="Remettre en brouillon"
+                            invisible="state != 'annulee'" groups="supro_soutien.group_supro_secretariat"/>
+                    <field name="state" widget="statusbar" statusbar_visible="brouillon,active,terminee"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_voir_echeances" type="object" class="oe_stat_button" icon="fa-calendar"
+                                groups="supro_soutien.group_supro_secretariat">
+                            <field name="montant_restant" widget="statinfo" string="Reste à payer"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Paiement en retard" bg_color="text-bg-danger" invisible="not en_retard"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Élève">
+                            <field name="eleve_id" options="{'no_create': True}" readonly="state != 'brouillon'"/>
+                            <field name="niveau_eleve"/>
+                            <field name="nom_parent"/>
+                            <field name="telephone_parent" widget="phone"/>
+                        </group>
+                        <group string="Cours">
+                            <field name="creneau_id" options="{'no_create': True}" readonly="state != 'brouillon'"/>
+                            <field name="matiere_cours"/>
+                            <field name="niveau"/>
+                            <field name="professeur_id"/>
+                            <field name="tarif_mensuel" readonly="state != 'brouillon'"/>
+                        </group>
+                        <group string="Période">
+                            <field name="date_debut" readonly="state != 'brouillon'"/>
+                            <field name="date_fin" readonly="state not in ('brouillon', 'active')"/>
+                            <field name="sale_order_id"/>
+                        </group>
+                        <group string="Paiements">
+                            <field name="montant_paye"/>
+                            <field name="montant_restant"/>
+                            <field name="nb_echeances_retard"/>
+                            <field name="en_retard" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Échéances mensuelles" name="echeances" groups="supro_soutien.group_supro_secretariat">
+                            <field name="echeance_ids">
+                                <list editable="bottom" create="0" delete="0"
+                                      decoration-danger="en_retard" decoration-success="state == 'payee'"
+                                      decoration-muted="state == 'annulee'">
+                                    <field name="mois" readonly="1" widget="date" options="{'format': 'MMMM yyyy'}"/>
+                                    <field name="date_echeance" readonly="1"/>
+                                    <field name="montant" sum="Total" readonly="state != 'a_payer'"/>
+                                    <field name="mode_paiement" readonly="state != 'a_payer'"/>
+                                    <field name="date_paiement" readonly="1"/>
+                                    <field name="jours_retard"/>
+                                    <field name="en_retard" column_invisible="1"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'payee'"
+                                           decoration-warning="state == 'a_payer'"/>
+                                    <button name="action_payer" type="object" string="Payer" icon="fa-money"
+                                            class="btn-primary" invisible="state != 'a_payer'"
+                                            groups="supro_soutien.group_supro_secretariat"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_supro_inscription_search" model="ir.ui.view">
+        <field name="name">supro.inscription.search</field>
+        <field name="model">supro.inscription</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="eleve_id"/>
+                <field name="nom_parent"/>
+                <field name="creneau_id"/>
+                <field name="professeur_id"/>
+                <filter name="filter_active" string="Actives" domain="[('state', 'in', ('active', 'suspendue'))]"/>
+                <filter name="filter_brouillon" string="Brouillons" domain="[('state', '=', 'brouillon')]"/>
+                <separator/>
+                <filter name="filter_retard" string="Paiement en retard" domain="[('en_retard', '=', True)]"/>
+                <filter name="filter_reste" string="Reste à payer" domain="[('montant_restant', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="filter_2bac" string="2ème Bac" domain="[('niveau', '=', '2bac')]"/>
+                <filter name="filter_date_debut" string="Date de début" date="date_debut"/>
+                <group>
+                    <filter name="groupby_matiere" string="Matière" context="{'group_by': 'matiere_cours'}"/>
+                    <filter name="groupby_niveau" string="Niveau" context="{'group_by': 'niveau'}"/>
+                    <filter name="groupby_professeur" string="Professeur" context="{'group_by': 'professeur_id'}"/>
+                    <filter name="groupby_creneau" string="Créneau" context="{'group_by': 'creneau_id'}"/>
+                    <filter name="groupby_state" string="État" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_supro_inscription_pivot" model="ir.ui.view">
+        <field name="name">supro.inscription.pivot</field>
+        <field name="model">supro.inscription</field>
+        <field name="arch" type="xml">
+            <pivot string="Inscriptions">
+                <field name="matiere_cours" type="row"/>
+                <field name="niveau" type="col"/>
+                <field name="tarif_mensuel" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_supro_inscription_graph" model="ir.ui.view">
+        <field name="name">supro.inscription.graph</field>
+        <field name="model">supro.inscription</field>
+        <field name="arch" type="xml">
+            <graph string="Inscriptions par matière" type="bar">
+                <field name="matiere_cours"/>
+                <field name="niveau"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_supro_inscription" model="ir.actions.act_window">
+        <field name="name">Inscriptions</field>
+        <field name="res_model">supro.inscription</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Inscrivez un élève à un créneau</p>
+            <p>À la confirmation, Odoo génère automatiquement une échéance de paiement par mois.</p>
+        </field>
+    </record>
+
+</odoo>

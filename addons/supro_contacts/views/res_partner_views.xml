@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- 1. Fiche contact : onglet "Scolarite" (personnes uniquement) -->
+    <record id="view_partner_form_supro" model="ir.ui.view">
+        <field name="name">res.partner.form.supro</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Scolarité" name="supro_scolarite" invisible="is_company">
+                    <group>
+                        <group string="Élève">
+                            <field name="niveau_scolaire"/>
+                            <field name="lycee"/>
+                            <field name="est_eleve" readonly="1"/>
+                        </group>
+                        <group string="Parent / tuteur">
+                            <field name="nom_parent"/>
+                            <field name="telephone_parent" widget="phone"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 2. Liste des contacts : colonnes Niveau et Parent -->
+    <record id="view_partner_list_supro" model="ir.ui.view">
+        <field name="name">res.partner.list.supro</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="niveau_scolaire" optional="show"/>
+                <field name="nom_parent" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 3. Recherche : filtres, regroupement et recherche par parent -->
+    <record id="view_partner_search_supro" model="ir.ui.view">
+        <field name="name">res.partner.search.supro</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="nom_parent" string="Parent"/>
+                <field name="lycee"/>
+                <separator/>
+                <filter name="filter_eleves" string="Élèves" domain="[('est_eleve', '=', True)]"/>
+                <separator/>
+                <filter name="filter_tc" string="Tronc Commun" domain="[('niveau_scolaire', '=', 'tc')]"/>
+                <filter name="filter_1bac" string="1ère Bac" domain="[('niveau_scolaire', '=', '1bac')]"/>
+                <filter name="filter_2bac" string="2ème Bac" domain="[('niveau_scolaire', '=', '2bac')]"/>
+                <group>
+                    <filter name="groupby_niveau" string="Niveau scolaire" context="{'group_by': 'niveau_scolaire'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

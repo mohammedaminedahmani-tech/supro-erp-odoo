@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_creneau_professeur,creneau professeur,model_supro_creneau,group_supro_professeur,1,0,0,0
+access_creneau_secretariat,creneau secretariat,model_supro_creneau,group_supro_secretariat,1,0,0,0
+access_creneau_responsable,creneau responsable,model_supro_creneau,group_supro_responsable,1,1,1,1
+access_inscription_professeur,inscription professeur,model_supro_inscription,group_supro_professeur,1,0,0,0
+access_inscription_secretariat,inscription secretariat,model_supro_inscription,group_supro_secretariat,1,1,1,0
+access_inscription_responsable,inscription responsable,model_supro_inscription,group_supro_responsable,1,1,1,1
+access_echeance_secretariat,echeance secretariat,model_supro_echeance,group_supro_secretariat,1,1,1,0
+access_echeance_responsable,echeance responsable,model_supro_echeance,group_supro_responsable,1,1,1,1
+access_hr_employee_supro_professeur,hr.employee lecture professeur,hr.model_hr_employee,group_supro_professeur,1,0,0,0
+access_hr_employee_supro_secretariat,hr.employee lecture secretariat,hr.model_hr_employee,group_supro_secretariat,1,0,0,0

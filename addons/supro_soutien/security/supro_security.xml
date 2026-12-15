@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== Groupes ===================== -->
+    <record id="group_supro_professeur" model="res.groups">
+        <field name="name">Soutien scolaire : Professeur</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Consulte uniquement ses propres créneaux et les élèves inscrits.</field>
+    </record>
+
+    <record id="group_supro_secretariat" model="res.groups">
+        <field name="name">Soutien scolaire : Secrétariat</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Gère les inscriptions et enregistre les paiements.</field>
+    </record>
+
+    <record id="group_supro_responsable" model="res.groups">
+        <field name="name">Soutien scolaire : Responsable</field>
+        <field name="implied_ids" eval="[(4, ref('group_supro_secretariat'))]"/>
+        <field name="comment">Configure les créneaux, peut tout supprimer et annuler des paiements.</field>
+    </record>
+
+    <!-- ===================== Regles d'enregistrement ===================== -->
+    <!-- Un professeur ne voit que ses propres creneaux -->
+    <record id="rule_creneau_professeur" model="ir.rule">
+        <field name="name">Supro : un professeur ne voit que ses créneaux</field>
+        <field name="model_id" ref="model_supro_creneau"/>
+        <field name="domain_force">[('professeur_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_supro_professeur'))]"/>
+    </record>
+
+    <!-- ... et les inscriptions de ses creneaux -->
+    <record id="rule_inscription_professeur" model="ir.rule">
+        <field name="name">Supro : un professeur ne voit que les inscriptions de ses créneaux</field>
+        <field name="model_id" ref="model_supro_inscription"/>
+        <field name="domain_force">[('creneau_id.professeur_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_supro_professeur'))]"/>
+    </record>
+
+    <!-- Secretariat / responsable : tout voir (regle de groupe, prioritaire si l'utilisateur a aussi le role professeur) -->
+    <record id="rule_creneau_secretariat" model="ir.rule">
+        <field name="name">Supro : le secrétariat voit tous les créneaux</field>
+        <field name="model_id" ref="model_supro_creneau"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_supro_secretariat'))]"/>
+    </record>
+    <record id="rule_inscription_secretariat" model="ir.rule">
+        <field name="name">Supro : le secrétariat voit toutes les inscriptions</field>
+        <field name="model_id" ref="model_supro_inscription"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_supro_secretariat'))]"/>
+    </record>
+
+</odoo>

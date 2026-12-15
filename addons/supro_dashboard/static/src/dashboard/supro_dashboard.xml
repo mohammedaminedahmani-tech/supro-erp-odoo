@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="supro_dashboard.Dashboard">
+        <div class="o_supro_dashboard h-100 overflow-auto p-4">
+
+            <!-- En-tete : titre + filtre de periode -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                <div>
+                    <h2 class="mb-0">Tableau de bord - Centre Supro</h2>
+                    <small class="text-muted" t-if="state.data" t-esc="state.data.period_label"/>
+                </div>
+                <div class="btn-group">
+                    <t t-foreach="periods" t-as="p" t-key="p[0]">
+                        <button t-attf-class="btn btn-sm {{ state.period === p[0] ? 'btn-primary' : 'btn-outline-primary' }}"
+                                t-on-click="() => this.setPeriod(p[0])" t-esc="p[1]"/>
+                    </t>
+                    <button class="btn btn-sm btn-outline-secondary" title="Actualiser" t-on-click="() => this.load()">
+                        <i class="fa fa-refresh"/>
+                    </button>
+                </div>
+            </div>
+
+            <div t-if="state.loading" class="text-muted my-3"><i class="fa fa-spinner fa-spin"/> Calcul en cours...</div>
+
+            <t t-if="state.data">
+                <!-- 1. Cartes KPI -->
+                <div class="row g-3 mb-4 mt-1">
+                    <t t-foreach="state.data.kpis" t-as="kpi" t-key="kpi.key">
+                        <div class="col-6 col-lg-4 col-xxl-2">
+                            <div class="card supro-kpi h-100" t-attf-style="border-left-color: {{ kpi.color }};"
+                                 t-on-click="() => this.open(kpi.action)" title="Voir les documents sources">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <span class="text-muted small" t-esc="kpi.label"/>
+                                        <i t-attf-class="fa {{ kpi.icon }} fa-lg" t-attf-style="color: {{ kpi.color }};"/>
+                                    </div>
+                                    <div class="supro-kpi-value mt-2" t-attf-style="color: {{ kpi.color }};"
+                                         t-esc="display(kpi.value, kpi.type)"/>
+                                    <small class="text-muted" t-if="kpi.sub" t-esc="kpi.sub"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+
+                <!-- 2. Graphiques (barres) -->
+                <div class="row g-3 mb-4">
+                    <t t-foreach="state.data.charts" t-as="chart" t-key="chart.key">
+                        <div class="col-12 col-xl-4">
+                            <div class="card h-100">
+                                <div class="card-header fw-bold" t-esc="chart.title"/>
+                                <div class="card-body">
+                                    <div t-if="!chart.rows.length" class="text-muted">Aucune donnée.</div>
+                                    <t t-foreach="chart.rows" t-as="row" t-key="row_index">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="supro-bar-label text-truncate" t-esc="row.label"/>
+                                            <div class="flex-grow-1 mx-2 supro-bar-track">
+                                                <div t-attf-class="supro-bar {{ row.future ? 'supro-bar-future' : '' }}"
+                                                     t-att-style="width(row.value, chart.max)"/>
+                                            </div>
+                                            <div class="supro-bar-value text-end" t-esc="display(row.value, chart.type)"/>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <!-- 3. Classements -->
+                    <div class="col-12 col-xl-4">
+                        <div class="card h-100">
+                            <div class="card-header fw-bold">Meilleurs produits / services (montant HT)</div>
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>#</th><th>Produit</th><th class="text-end">Qté</th><th class="text-end">Montant</th></tr></thead>
+                                <tbody>
+                                    <tr t-if="!state.data.top_produits.length"><td colspan="4" class="text-muted">Aucune vente sur la période.</td></tr>
+                                    <t t-foreach="state.data.top_produits" t-as="prod" t-key="prod_index">
+                                        <tr>
+                                            <td t-esc="prod_index + 1"/>
+                                            <td t-esc="prod.name"/>
+                                            <td class="text-end" t-esc="number(prod.qty)"/>
+                                            <td class="text-end" t-esc="money(prod.amount)"/>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-4">
+                        <div class="card h-100">
+                            <div class="card-header fw-bold">Principaux fournisseurs (achats HT)</div>
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>#</th><th>Fournisseur</th><th class="text-end">Montant</th></tr></thead>
+                                <tbody>
+                                    <tr t-if="!state.data.top_fournisseurs.length"><td colspan="3" class="text-muted">Aucun achat sur la période.</td></tr>
+                                    <t t-foreach="state.data.top_fournisseurs" t-as="four" t-key="four_index">
+                                        <tr>
+                                            <td t-esc="four_index + 1"/>
+                                            <td t-esc="four.name"/>
+                                            <td class="text-end" t-esc="money(four.amount)"/>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 4. Alertes -->
+                    <div class="col-12 col-xl-4">
+                        <div class="card h-100">
+                            <div class="card-header fw-bold"><i class="fa fa-bell me-1"/> Alertes</div>
+                            <ul class="list-group list-group-flush">
+                                <t t-foreach="state.data.alerts" t-as="alert" t-key="alert.key">
+                                    <li class="list-group-item supro-alert" t-on-click="() => this.open(alert.action)"
+                                        title="Ouvrir la liste">
+                                        <div class="d-flex justify-content-between">
+                                            <span t-esc="alert.label"/>
+                                            <span t-attf-class="badge rounded-pill {{ alert.count ? 'text-bg-' + alert.level : 'text-bg-light' }}"
+                                                  t-esc="alert.count"/>
+                                        </div>
+                                        <t t-foreach="alert.items" t-as="item" t-key="item_index">
+                                            <div class="small text-muted ps-2" t-esc="'• ' + item"/>
+                                        </t>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Definitions des indicateurs (fiabilite des KPI) -->
+                <div class="card mb-4">
+                    <div class="card-header fw-bold supro-alert" t-on-click="() => this.toggleDefs()">
+                        <i t-attf-class="fa {{ state.showDefs ? 'fa-caret-down' : 'fa-caret-right' }} me-1"/>
+                        Définition des indicateurs
+                    </div>
+                    <div class="card-body" t-if="state.showDefs">
+                        <dl class="row mb-0">
+                            <t t-foreach="state.data.definitions" t-as="def" t-key="def_index">
+                                <dt class="col-sm-3" t-esc="def.label"/>
+                                <dd class="col-sm-9" t-esc="def.text"/>
+                            </t>
+                        </dl>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

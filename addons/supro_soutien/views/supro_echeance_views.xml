@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_supro_echeance_list" model="ir.ui.view">
+        <field name="name">supro.echeance.list</field>
+        <field name="model">supro.echeance</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="en_retard" decoration-success="state == 'payee'" decoration-muted="state == 'annulee'">
+                <field name="eleve_id"/>
+                <field name="matiere_cours"/>
+                <field name="mois" widget="date" options="{'format': 'MMMM yyyy'}"/>
+                <field name="date_echeance"/>
+                <field name="montant" sum="Total"/>
+                <field name="mode_paiement" optional="show"/>
+                <field name="date_paiement" optional="show"/>
+                <field name="jours_retard"/>
+                <field name="en_retard" column_invisible="1"/>
+                <field name="inscription_id" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'payee'" decoration-warning="state == 'a_payer'"/>
+                <button name="action_payer" type="object" string="Payer" icon="fa-money" class="btn-primary"
+                        invisible="state != 'a_payer'" groups="supro_soutien.group_supro_secretariat"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_supro_echeance_form" model="ir.ui.view">
+        <field name="name">supro.echeance.form</field>
+        <field name="model">supro.echeance</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_payer" type="object" string="Enregistrer le paiement" class="btn-primary"
+                            invisible="state != 'a_payer'" groups="supro_soutien.group_supro_secretariat"/>
+                    <button name="action_annuler_paiement" type="object" string="Annuler le paiement"
+                            invisible="state != 'payee'" groups="supro_soutien.group_supro_responsable"/>
+                    <field name="state" widget="statusbar" statusbar_visible="a_payer,payee"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="En retard" bg_color="text-bg-danger" invisible="not en_retard"/>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="inscription_id" readonly="1"/>
+                            <field name="eleve_id"/>
+                            <field name="matiere_cours"/>
+                            <field name="professeur_id"/>
+                        </group>
+                        <group>
+                            <field name="mois" readonly="1"/>
+                            <field name="date_echeance" readonly="state != 'a_payer'"/>
+                            <field name="montant" readonly="state != 'a_payer'"/>
+                            <field name="mode_paiement" readonly="state != 'a_payer'"/>
+                            <field name="date_paiement" readonly="state != 'a_payer'"/>
+                            <field name="jours_retard"/>
+                            <field name="en_retard" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_supro_echeance_search" model="ir.ui.view">
+        <field name="name">supro.echeance.search</field>
+        <field name="model">supro.echeance</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="eleve_id"/>
+                <field name="inscription_id"/>
+                <field name="matiere_cours"/>
+                <filter name="filter_a_payer" string="À payer" domain="[('state', '=', 'a_payer')]"/>
+                <filter name="filter_retard" string="En retard" domain="[('en_retard', '=', True)]"/>
+                <filter name="filter_payee" string="Payées" domain="[('state', '=', 'payee')]"/>
+                <separator/>
+                <filter name="filter_mois" string="Mois" date="mois"/>
+                <filter name="filter_date_paiement" string="Date de paiement" date="date_paiement"/>
+                <group>
+                    <filter name="groupby_eleve" string="Élève" context="{'group_by': 'eleve_id'}"/>
+                    <filter name="groupby_mois" string="Mois" context="{'group_by': 'mois:month'}"/>
+                    <filter name="groupby_matiere" string="Matière" context="{'group_by': 'matiere_cours'}"/>
+                    <filter name="groupby_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="groupby_mode" string="Mode de paiement" context="{'group_by': 'mode_paiement'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_supro_echeance_pivot" model="ir.ui.view">
+        <field name="name">supro.echeance.pivot</field>
+        <field name="model">supro.echeance</field>
+        <field name="arch" type="xml">
+            <pivot string="Paiements">
+                <field name="mois" interval="month" type="row"/>
+                <field name="state" type="col"/>
+                <field name="montant" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_supro_echeance_graph" model="ir.ui.view">
+        <field name="name">supro.echeance.graph</field>
+        <field name="model">supro.echeance</field>
+        <field name="arch" type="xml">
+            <graph string="Paiements par mois" type="bar" stacked="1">
+                <field name="mois" interval="month"/>
+                <field name="state"/>
+                <field name="montant" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_supro_echeance" model="ir.actions.act_window">
+        <field name="name">Paiements mensuels</field>
+        <field name="res_model">supro.echeance</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="context">{'search_default_filter_a_payer': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune échéance à payer</p>
+            <p>Les échéances sont créées automatiquement à la confirmation d'une inscription.</p>
+        </field>
+    </record>
+
+    <record id="action_supro_echeance_retard" model="ir.actions.act_window">
+        <field name="name">Paiements en retard</field>
+        <field name="res_model">supro.echeance</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_retard': 1, 'search_default_groupby_eleve': 1}</field>
+    </record>
+
+</odoo>

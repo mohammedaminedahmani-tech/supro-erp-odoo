@@ -1,0 +1,13 @@
+﻿__pycache__/
+*.pyc
+*.log
+.env
+.env.local
+odoo.conf
+video/.venv/
+video/capture/raw/
+video/capture/_frames*/
+video/capture/_shots/
+video/montage/_build/
+video/output/*.mp4
+video/

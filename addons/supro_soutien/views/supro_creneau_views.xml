@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_supro_creneau_list" model="ir.ui.view">
+        <field name="name">supro.creneau.list</field>
+        <field name="model">supro.creneau</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'ferme'" decoration-danger="est_complet">
+                <field name="matiere_cours"/>
+                <field name="niveau"/>
+                <field name="professeur_id"/>
+                <field name="jour"/>
+                <field name="heure_debut" widget="float_time"/>
+                <field name="heure_fin" widget="float_time"/>
+                <field name="salle" optional="show"/>
+                <field name="tarif_mensuel" optional="show"/>
+                <field name="capacite"/>
+                <field name="nb_inscrits"/>
+                <field name="places_restantes"/>
+                <field name="taux_remplissage" widget="progressbar"/>
+                <field name="est_complet" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'ouvert'" decoration-info="state == 'brouillon'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_supro_creneau_form" model="ir.ui.view">
+        <field name="name">supro.creneau.form</field>
+        <field name="model">supro.creneau</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_ouvrir" type="object" string="Ouvrir aux inscriptions" class="btn-primary"
+                            invisible="state == 'ouvert'" groups="supro_soutien.group_supro_responsable"/>
+                    <button name="action_fermer" type="object" string="Fermer" invisible="state != 'ouvert'"
+                            groups="supro_soutien.group_supro_responsable"/>
+                    <button name="action_brouillon" type="object" string="Remettre en brouillon" invisible="state != 'ferme'"
+                            groups="supro_soutien.group_supro_responsable"/>
+                    <field name="state" widget="statusbar" statusbar_visible="brouillon,ouvert,ferme"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_voir_inscriptions" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="nb_inscrits" widget="statinfo" string="Inscrits"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Complet" bg_color="text-bg-danger" invisible="not est_complet"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Cours">
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="matiere_cours"/>
+                            <field name="niveau"/>
+                            <field name="tarif_mensuel"/>
+                            <field name="professeur_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Horaire et capacité">
+                            <field name="jour"/>
+                            <label for="heure_debut" string="Horaire"/>
+                            <div class="o_row">
+                                <field name="heure_debut" widget="float_time"/> -
+                                <field name="heure_fin" widget="float_time"/>
+                            </div>
+                            <field name="salle"/>
+                            <field name="capacite"/>
+                            <field name="places_restantes"/>
+                            <field name="taux_remplissage" widget="progressbar"/>
+                            <field name="est_complet" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Élèves inscrits" name="inscrits">
+                            <field name="inscription_ids" readonly="1">
+                                <list decoration-danger="en_retard" decoration-muted="state in ('terminee', 'annulee')">
+                                    <field name="name"/>
+                                    <field name="eleve_id"/>
+                                    <field name="nom_parent"/>
+                                    <field name="telephone_parent" widget="phone"/>
+                                    <field name="date_debut"/>
+                                    <field name="montant_restant" sum="Total"/>
+                                    <field name="en_retard" column_invisible="1"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_supro_creneau_search" model="ir.ui.view">
+        <field name="name">supro.creneau.search</field>
+        <field name="model">supro.creneau</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="matiere_cours"/>
+                <field name="professeur_id"/>
+                <field name="product_id"/>
+                <filter name="filter_ouvert" string="Ouverts" domain="[('state', '=', 'ouvert')]"/>
+                <filter name="filter_complet" string="Complets" domain="[('est_complet', '=', True)]"/>
+                <filter name="filter_places" string="Places disponibles" domain="[('places_restantes', '&gt;', 0), ('state', '=', 'ouvert')]"/>
+                <separator/>
+                <filter name="filter_tc" string="Tronc Commun" domain="[('niveau', '=', 'tc')]"/>
+                <filter name="filter_1bac" string="1ère Bac" domain="[('niveau', '=', '1bac')]"/>
+                <filter name="filter_2bac" string="2ème Bac" domain="[('niveau', '=', '2bac')]"/>
+                <group>
+                    <filter name="groupby_professeur" string="Professeur" context="{'group_by': 'professeur_id'}"/>
+                    <filter name="groupby_matiere" string="Matière" context="{'group_by': 'matiere_cours'}"/>
+                    <filter name="groupby_niveau" string="Niveau" context="{'group_by': 'niveau'}"/>
+                    <filter name="groupby_jour" string="Jour" context="{'group_by': 'jour'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_supro_creneau_pivot" model="ir.ui.view">
+        <field name="name">supro.creneau.pivot</field>
+        <field name="model">supro.creneau</field>
+        <field name="arch" type="xml">
+            <pivot string="Remplissage des créneaux">
+                <field name="professeur_id" type="row"/>
+                <field name="niveau" type="col"/>
+                <field name="nb_inscrits" type="measure"/>
+                <field name="capacite" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_supro_creneau_graph" model="ir.ui.view">
+        <field name="name">supro.creneau.graph</field>
+        <field name="model">supro.creneau</field>
+        <field name="arch" type="xml">
+            <graph string="Élèves par professeur" type="bar">
+                <field name="professeur_id"/>
+                <field name="nb_inscrits" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_supro_creneau" model="ir.actions.act_window">
+        <field name="name">Créneaux</field>
+        <field name="res_model">supro.creneau</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="context">{'search_default_filter_ouvert': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créez votre premier créneau de cours</p>
+            <p>Un créneau = une matière et un niveau, un professeur, un jour, un horaire et une capacité.</p>
+        </field>
+    </record>
+
+</odoo>
